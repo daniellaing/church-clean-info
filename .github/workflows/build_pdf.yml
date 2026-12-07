@@ -34,6 +34,7 @@ jobs:
           path: result/Cleaning\ Info.pdf
 
       - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/master'
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           folder: result

@@ -51,13 +51,13 @@ jobs:
       - name: Check if there are differences
         id: diff
         run: |
-          diff=( $(git diff --cached --name-only origin/$base_branch) )
-          if [[ -n "$diff" ]]; then
+          mapfile -t diff < <(git diff --cached --name-only origin/"$base_branch")
+          if [[ -n "${diff[*]}" ]]; then
             echo "${#diff[@]} files different to $remote"
             for file in "${diff[@]}"; do
               echo "- $file"
             done
-            echo "count=${#diff[@]}" >> $GITHUB_OUTPUT
+            echo "count=${#diff[@]}" >> "$GITHUB_OUTPUT"
           else
             echo "No files are different to $remote"
           fi
