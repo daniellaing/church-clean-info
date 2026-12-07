@@ -1,0 +1,6 @@
+[default.extend-words]
+ba = "ba"
+
+[type.gitignore]
+extend-glob = [".gitignore"]
+check-file = false

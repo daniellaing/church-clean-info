@@ -4,6 +4,7 @@ result
 # direnv
 .direnv
 .envrc
+.pre-commit-config.yaml
 
 # LaTeX
 *.acn

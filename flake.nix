@@ -7,6 +7,10 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -17,11 +21,15 @@
   } @ inputs:
     flake-parts.lib.mkFlake {inherit inputs;} {
       systems = nixpkgs.lib.systems.flakeExposed;
+      imports = [inputs.git-hooks.flakeModule];
 
-      perSystem = {pkgs, ...}: let
-        tex = pkgs.texlive.combine {
-          inherit
-            (pkgs.texlive)
+      perSystem = {
+        config,
+        pkgs,
+        ...
+      }: let
+        tex = (pkgs.texliveSmall.withPackages (ps:
+          with ps; [
             scheme-minimal
             latex-bin
             latexmk
@@ -43,8 +51,7 @@
             realscripts # kpfonts
             unicode-math # nth
             xkeyval # datetime
-            ;
-        };
+          ])).overrideAttrs {withDocs = true;};
 
         document = pkgs.callPackage ({
           stdenvNoCC,
@@ -78,13 +85,19 @@
           default = document;
         };
 
+        pre-commit = {
+          check.enable = false;
+          settings.hooks = {
+            actionlint.enable = true;
+            typos.enable = true;
+          };
+        };
+
         devShells.default = pkgs.mkShell {
-          SOURCE_DATE_EPOCH = builtins.toString self.lastModified;
+          SOURCE_DATE_EPOCH = toString self.lastModified;
           packages = [tex];
 
-          shellHook = ''
-            echo "Welcome to LaTeX DevShell" | ${pkgs.lolcat}/bin/lolcat
-          '';
+          shellHook = config.pre-commit.installationScript;
         };
       };
     };
